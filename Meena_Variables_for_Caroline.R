@@ -25,6 +25,7 @@ library(ggplot2)
 library(dplyr)
 library(tidyr)
 library(readr)
+library(stringr)
 
 
 
@@ -157,14 +158,6 @@ menopause_cols2 |>
   #theme(axis.text.x = element_text(angle = 90))+
   geom_col(position = "dodge")
 
-menopause_cols2 <- new_cols_cleaned |>
-  group_by(menopause)|>
-  count(survival_status)|>
-  mutate(proportions = n/sum(n))
-menopause_cols2 |>
-  ggplot(aes(x = menopause, y = proportions, fill =survival_status))+
-  #theme(axis.text.x = element_text(angle = 90))+
-  geom_col(position = "dodge")
 
 
 

@@ -4,15 +4,16 @@
 # predictor: "Ethnicity Category", "Race Category", "Menopause Status", "Patient Primary Tumor Site"
 
 # STARTING MODEL IDEAS (ADD MORE PREDICTORS AS YOU GO):
-# linear regression: "Disease Free (Months)" ~ "Patient Primary Tumor Site"
-# linear regression: "Overall Survival (Months)" ~ "Patient Primary Tumor Site"
-# linear regression: "Disease Free (Months)" ~ "Race Category"
-# linear regression: "Overall Survival (Months)" ~ "Race Category"
-# linear regression: "Disease Free (Months)" ~ "Menopause Status"
-# linear regression: "Overall Survival (Months)" ~ "Menopause Status"
-# logistic regression: Overall Survival Status"~ "Ethnicity Category"
-# logistic regression: "Overall Survival Status" ~ "Race Category"
-# logistic regression: "Overall Survival Status" ~ "Menopause Status"
+# linear regression: disease_months ~ tumor_site_counts
+# linear regression: survival_months ~ tumor_site_counts
+# linear regression: disease_months ~ race
+# linear regression: survival_months ~ race
+# linear regression: disease_months ~ menopause
+# linear regression: survival_months ~ menopause
+# logistic regression: survival_status ~ race
+# logistic regression: survival_status ~ menopause
+# logistic regression: disease_free_status ~ tumor_site_counts
+# logistic regression: survival_status ~ tumor_site_counts
 
 # IN THE CODE BELOW, I COLLECTED AND CLEANED THESE VARIABLES, SO YOU DON'T HAVE TO
 # I ALSO INCLUDED THE CODE FOR PLOTING THE RELATIONSHIP BETWEEN THE RESPONSE AND PREDICTOR
@@ -39,6 +40,7 @@ cancer <- read_tsv('~/Desktop/brca_tcga_clinical_data.tsv')
 new_cols_to_clean <- cancer |>
   select(
     # Potential Response Y Variables
+    disease_free_status = "Disease Free Status",
     disease_months = "Disease Free (Months)", 
     survival_status = "Overall Survival Status",
     survival_months = "Overall Survival (Months)",
@@ -55,6 +57,10 @@ new_cols_to_clean <- cancer |>
 
 # CLEAN THE VARIABLES
 new_cols_cleaned <- new_cols_to_clean |>
+  # clean disease_free_status
+  mutate(
+    disease_free_status = replace_na(disease_free_status, "Unknown")
+  )|>
   # clean disease_months
   mutate(disease_months = ifelse(is.na(disease_months), 
                                  median(disease_months, na.rm = TRUE), 
@@ -79,19 +85,16 @@ new_cols_cleaned <- new_cols_to_clean |>
   # clean menopause
   mutate(menopause = replace_na(menopause, "unknown"))|>
   # clean tumor_site
-  mutate(tumor_site = replace_na(tumor_site, "unknown"))
+  mutate(tumor_site = replace_na(tumor_site, "unknown"), 
+         tumor_site_counts = as.factor(str_count(tumor_site, fixed("|"))), 
+         tumor_left_right = substr(tumor_site, 1,1)
+  )
 
 
 
 
 # PLOT THE RELATIONSHIPS
 
-# SURVIVAL_MONTHS ~ TUMOR_SITE
-new_cols_cleaned|>
-  ggplot(aes(x = tumor_site, y = survival_months))+
-  geom_boxplot()+
-  # theme(axis.text.x = element_text(angle = 90))+
-  coord_cartesian(ylim = c(0,130))
 
 # SURVIVAL_MONTHS ~ MENOPAUSE
 new_cols_cleaned|>
@@ -107,13 +110,6 @@ new_cols_cleaned|>
   #theme(axis.text.x = element_text(angle = 90))
   coord_cartesian(ylim = c(0,65))
 
-# DISEASE_MONTHS ~ TUMOR_SITE
-new_cols_cleaned|>
-  ggplot(aes(x = tumor_site, y = disease_months))+
-  geom_boxplot()+
-  # theme(axis.text.x = element_text(angle = 90))+
-  coord_cartesian(ylim = c(0,110))
-
 # DISEASE_MONTHS ~ MENOPAUSE
 new_cols_cleaned|>
   ggplot(aes(x = menopause, y = disease_months))+
@@ -127,16 +123,6 @@ new_cols_cleaned|>
   geom_boxplot()+
   #theme(axis.text.x = element_text(angle = 90))+
   coord_cartesian(ylim = c(0,55))
-
-# SURVIVAL_STATUS ~ HISPANIC
-hispanic_cols2 <- new_cols_cleaned |>
-  group_by(hispanic)|>
-  count(survival_status)|>
-  mutate(proportions = n/sum(n))
-hispanic_cols2 |>
-  ggplot(aes(x = hispanic, y = proportions, fill = survival_status))+
-  #theme(axis.text.x = element_text(angle = 90))+
-  geom_col(position = "dodge")
 
 # SURVIVAL_STATUS ~ RACE
 race_cols2 <- new_cols_cleaned |>
@@ -157,6 +143,39 @@ menopause_cols2 |>
   ggplot(aes(x = menopause, y = proportions, fill =survival_status))+
   #theme(axis.text.x = element_text(angle = 90))+
   geom_col(position = "dodge")
+
+# DISEASE_MONTHS ~ TUMOR_SITE_COUNTS 
+new_cols_cleaned |>
+  ggplot(aes(x = tumor_site_counts, y = disease_months))+
+  geom_boxplot()+
+  coord_cartesian(ylim = c(10,65))
+
+# SURVIVAL_MONTHS ~ TUMOR_SITE_COUNTS
+new_cols_cleaned |>
+  ggplot(aes(x = tumor_site_counts, y = survival_months))+
+  geom_boxplot()+
+  coord_cartesian(ylim = c(10,80))
+
+# SURVIVAL_STATUS ~ TUMOR_SITE_COUNTS
+new_cols_cleaned |>
+  group_by(tumor_site_counts)|>
+  count(survival_status)|>
+  mutate(props = n/sum(n))|>
+  ggplot(aes(x = tumor_site_counts, y = props, fill = survival_status))+
+  geom_col(position = "dodge")
+
+# DISEASE_FREE_STATUS ~ TUMOR_SITE_COUNTS
+new_cols_cleaned |>
+  group_by(tumor_site_counts)|>
+  count(disease_free_status)|>
+  mutate(props = n/sum(n))|>
+  ggplot(aes(x = tumor_site_counts, y = props, fill = disease_free_status))+
+  geom_col(position = "dodge")
+
+
+  
+
+
 
 
 

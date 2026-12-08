@@ -1,8 +1,8 @@
 library(tidyverse)
 library(modelr)
 library(caret)
+install.packages("lava")
 library(car)
-library(modelr)
 dataRaw <- read_tsv("~/Downloads/brca_tcga_clinical_data.tsv")
 
 
@@ -81,7 +81,13 @@ new_cols_cleaned$survival_status <- as.numeric(
 new_cols_cleaned$menopause <- sub(" .*", "", new_cols_cleaned$menopause)
 
 
-
+# MODELING:
+# drop survival_status == 2 so it is a 0/1 variable
+# there are only 4 of these, so it shouldn't be a big deal
+new_cols_cleaned2 <- new_cols_cleaned |>
+  filter(
+    survival_status %in% c(0,1)
+  )
 
 
 # Partition data: train, test, validate
@@ -117,7 +123,7 @@ actual <- factor(
 
 # Evaluate using confusion matrix
 cm <- confusionMatrix(data = predicted_factor,
-                      reference = actual, 
+                      reference = actual 
                       )
 cm
 

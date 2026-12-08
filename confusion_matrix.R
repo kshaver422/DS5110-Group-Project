@@ -32,13 +32,12 @@ new_cols_cleaned <- new_cols_to_clean |>
     disease_free_status = replace_na(disease_free_status, "2:Unknown")
   )|>
   # clean disease_months
-  mutate(disease_months = ifelse(is.na(disease_months), 
-                                 median(disease_months, na.rm = TRUE), 
-                                 disease_months), 
+  mutate(
          disease_months = ifelse(disease_months <0, 
                                  0, 
                                  disease_months)
   )|>
+  drop_na(disease_months)|>
   # clean survival_months
   mutate(
     survival_months = replace_na(survival_months, median(survival_months, na.rm = TRUE)), 
@@ -98,8 +97,8 @@ test_data <- as.data.frame(parts$test)
 
 
 # Training
-fit_t <-  glm(formula = survival_status ~ surgery + menopause + hispanic + 
-                 disease_months + age + race + tumor_site_counts , 
+fit_t <-  glm(formula = survival_status ~ surgery + menopause + 
+                disease_months + tumor_site_counts, 
                family = binomial(link = "logit"),
                data = train_data)
 

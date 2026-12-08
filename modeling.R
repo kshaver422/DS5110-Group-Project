@@ -5,7 +5,7 @@ library(caret)
 library(car)
 dataRaw <- read_tsv("~/Downloads/brca_tcga_clinical_data.tsv")
 
-
+unique(new_cols_cleaned$tumor_site_counts)
 
 # from Meena:
 
@@ -239,7 +239,7 @@ new_cols_cleaned2 |>
   ggplot(aes(sample = resid3))+
   geom_qq()+
   geom_qq_line()+
-  labs(x = "theoretical", y = "sample")
+  labs(x = "theoretical", y = "sample", title = "QQplot")
 
 
 

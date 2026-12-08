@@ -3,6 +3,7 @@ library(modelr)
 library(caret)
 install.packages("lava")
 library(car)
+library(yardstick)
 dataRaw <- read_tsv("~/Downloads/brca_tcga_clinical_data.tsv")
 
 
@@ -128,3 +129,13 @@ cm <- confusionMatrix(data = predicted_factor,
 cm
 
 
+# ROC and AUC
+# https://www.datanovia.com/learn/machine-learning/classification/classification-model-evaluation#the-roc-curve-and-auc
+eval_df <- data.frame(truth = factor(test_data$survival_status, levels = c(0, 1)), predicted = predicted)
+roc_auc(eval_df, truth = truth, predicted, event_level = "second")
+
+roc_curve(eval_df, truth = truth, predicted, event_level = "second") |>
+  autoplot() +
+  annotate("text", x = 0.62, y = 0.30, label = "AUC = 0.549",
+           color = "#3a86d4", fontface = "bold", size = 5) +
+  theme_minimal()

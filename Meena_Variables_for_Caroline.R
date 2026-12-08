@@ -157,7 +157,7 @@ race_plot <- race_cols2 |>
   scale_x_discrete(labels = function(x) str_trunc(x, width = 8))+
   geom_col(position = "dodge")+
   labs(x = "Race", y = "Proportions", title = "Race VS Survival")+
-  scale_fill_discrete(name = "Survival", labels = c("0:LIVING" = "1", "1:DECEASED" = "0"))
+  scale_fill_discrete(name = "Survival", labels = c("0:LIVING" = "Living", "1:DECEASED" = "Deceased"))
 race_plot
 
 # SURVIVAL_STATUS ~ MENOPAUSE
@@ -171,7 +171,7 @@ menopause_plot <- menopause_cols2 |>
   scale_x_discrete(labels = function(x) str_trunc(x, width = 8))+
   geom_col(position = "dodge")+
   labs(x = "Menopause", y = "Proportions", title = "Menopause VS Survival")+
-  scale_fill_discrete(name = "Survival", labels = c("0:LIVING" = "1", "1:DECEASED" = "0"))
+  scale_fill_discrete(name = "Survival", labels = c("0:LIVING" = "Living", "1:DECEASED" = "Deceased"))
 menopause_plot
 
 # SURVIVAL_STATUS ~ TUMOR_SITE_COUNTS
@@ -182,7 +182,7 @@ tumor_site_plot <- new_cols_cleaned |>
   ggplot(aes(x = as.factor(tumor_site_counts), y = props, fill = survival_status))+
   geom_col(position = "dodge")+
   labs(x = "Tumor Size", y = "Proportions", title = "Tumor Size VS Survival")+
-  scale_fill_discrete(name = "Survival", labels = c("0:LIVING" = "1", "1:DECEASED" = "0"))
+  scale_fill_discrete(name = "Survival", labels = c("0:LIVING" = "Living", "1:DECEASED" = "Deceased"))
 tumor_site_plot
 
 # SURVIVAL_STATUS ~ HISPANIC
@@ -196,7 +196,7 @@ hisp_plot <- hisp_cols2 |>
   scale_x_discrete(labels = function(x) str_trunc(x, width = 8))+
   geom_col(position = "dodge")+
   labs(x = "Hispanic", y = "Proportions", title = "Hispanic VS Survival")+
-  scale_fill_discrete(name = "Survival", labels = c("0:LIVING" = "1", "1:DECEASED" = "0"))
+  scale_fill_discrete(name = "Survival", labels = c("0:LIVING" = "Living", "1:DECEASED" = "Deceased"))
 hisp_plot
 
 # surgery vs status
@@ -211,7 +211,7 @@ surgery_plot <- surgery_status %>%
   geom_col(position = "dodge") +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))+
   scale_x_discrete(labels = function(x) str_trunc(x, width = 8))+
-  scale_fill_discrete(name = "Survival", labels = c("Living" = "1", "Deceased" = "0"))+
+  scale_fill_discrete(name = "Survival")+
   labs(x = "Surgery", y = "Proportions", title = "Surgery VS Survival")
 
 #age vs status
@@ -233,15 +233,20 @@ mutation_plot <- brca %>%
 disease_free_plot <- new_cols_cleaned |>
   ggplot(aes(x = survival_status, y = disease_months))+
   geom_boxplot()+
-  labs(x = "Survival Status", y = "Disease Free", title = "Disease Free VS Survival")
+  labs(x = "Survival Status", y = "Disease Free", title = "Months VS Survival")+
+  scale_x_discrete(labels = c("0:LIVING" = "Living", "1:DECEASED" = "Deceased"))
 
 
 
 (menopause_plot + hisp_plot + tumor_site_plot + race_plot ) + 
   plot_layout(nrow = 2, ncol = 2)
 
-(age_plot + surgery_plot+ mutation_plot + disease_free_plot) + 
+(surgery_plot + age_plot+ mutation_plot + disease_free_plot) + 
   plot_layout(nrow = 2, ncol = 2)
+
+
+
+
 
 
 # DISEASE_FREE_STATUS ~ RACE

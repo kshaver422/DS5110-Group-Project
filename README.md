@@ -11,5 +11,11 @@ This R file contains the initial code for exploratory data analysis. Our group w
 As the title says, this R file contains the code for data cleaning and exploration of top candidate predictor variables. It isolates the variables of interest, and addresses the NA values by replacing them with Unknown if categorical and the median if a value. 
 
 ## modeling.R
+This R file contains experimental models for predicting cancer survival. It also includes a series of graphs to perform model diagnostics. 
 
 ## confusion_matrix.R
+This R file contains our final model: 
+
+survival_status ~ surgery + menopause + disease_months + tumor_site_counts
+
+It also includes code for partitioning the cleaned data, fitting the logistic regression model, and generating a confusion matrix based on the predicted and actual survival status values. After observing a class imbalance in the survival status variable, we obersampled the minority class, "Deceased", and refit the model and regenerated the confusion matrix.  

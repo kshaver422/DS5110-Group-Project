@@ -111,7 +111,7 @@ test_data <- as.data.frame(parts$test)
 fit_t <-  glm(formula = survival_status ~ surgery + menopause + 
                 disease_months + tumor_site_counts, 
                family = binomial(link = "logit"),
-               data = train_data_oversampled)
+               data = train_data)
 
 
 

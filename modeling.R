@@ -1,13 +1,15 @@
+# LIBRARIES
 library(tidyverse)
 library(modelr)
-install.packages("lattice")
 library(caret)
 library(car)
+
+
+# READ IN DATA
 dataRaw <- read_tsv("~/Downloads/brca_tcga_clinical_data.tsv")
 
-unique(new_cols_cleaned$tumor_site_counts)
 
-# from Meena:
+
 
 # GET THE X AND Y VARIABLES
 new_cols_to_clean <- dataRaw |>
@@ -27,6 +29,9 @@ new_cols_to_clean <- dataRaw |>
     mutation_count = "Mutation Count",
     age = "Diagnosis Age"
   )
+
+
+
 
 # CLEAN THE VARIABLES
 new_cols_cleaned <- new_cols_to_clean |>
@@ -75,7 +80,10 @@ new_cols_cleaned <- new_cols_to_clean |>
   # clean age
   mutate(age = replace_na(age, as.numeric("0")))
 
-# Caroline starts here
+
+
+
+
 
 # for modeling: replace status codes with their numeric indicators
 new_cols_cleaned$disease_free_status <- as.numeric(
@@ -85,10 +93,7 @@ new_cols_cleaned$survival_status <- as.numeric(
 # for readability
 new_cols_cleaned$menopause <- sub(" .*", "", new_cols_cleaned$menopause)
 
-# response: survival_status, disease_free_status, survival_months, disease_months
-# predictor: hispanic, race, menopause, tumor_site_counts, surgery
 
-# starting with surgery as a baseline...
 
 
 
@@ -194,22 +199,15 @@ new_cols_cleaned %>%
 
 
 
-# Meena
 
-# I think we need to use glm()
 
 # MODELING:
-# drop survival_status == 2 so it is a 0/1 variable
-# there are only 4 of these, so it shouldn't be a big deal
+
 new_cols_cleaned2 <- new_cols_cleaned |>
   filter(
     survival_status %in% c(0,1)
   )
 
-# check survival_status is 0/1
-unique(new_cols_cleaned2$survival_status)
-nrow(new_cols_cleaned2) # 1108 before dropping survival_status == 2
-sum(new_cols_cleaned2$survival_status == 2)
 
 
 
@@ -233,13 +231,7 @@ glm_model <- glm(formula = survival_status ~ surgery + menopause +
                  data = new_cols_cleaned2)
 summary(glm_model)
 
-# qqplot
-new_cols_cleaned2 |>
-  add_residuals(glm_model, "resid3")|>
-  ggplot(aes(sample = resid3))+
-  geom_qq()+
-  geom_qq_line()+
-  labs(x = "theoretical", y = "sample", title = "QQplot")
+
 
 
 

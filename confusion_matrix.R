@@ -4,6 +4,7 @@ library(caret)
 install.packages("lava")
 library(car)
 library(yardstick)
+library(rsample)
 dataRaw <- read_tsv("~/Downloads/brca_tcga_clinical_data.tsv")
 
 
@@ -88,18 +89,21 @@ new_cols_cleaned$menopause <- sub(" .*", "", new_cols_cleaned$menopause)
 new_cols_cleaned2 <- new_cols_cleaned |>
   filter(
     survival_status %in% c(0,1)
+  )|>
+  mutate(
+    survival_status = as.factor(survival_status)
   )
 
 
 # Partition data: train, test, validate
 set.seed(2)
 parts<- resample_partition(new_cols_cleaned2,
-                                    p=c(train=0.6,
-                                        valid=0.2,
+                                    p=c(train=0.8,
                                         test=0.2))
 train_data <- as.data.frame(parts$train)
-valid_data <- as.data.frame(parts$valid)
 test_data <- as.data.frame(parts$test)
+
+
 
 
 
@@ -107,7 +111,7 @@ test_data <- as.data.frame(parts$test)
 fit_t <-  glm(formula = survival_status ~ surgery + menopause + 
                 disease_months + tumor_site_counts, 
                family = binomial(link = "logit"),
-               data = train_data)
+               data = train_data_oversampled)
 
 
 
@@ -127,6 +131,33 @@ cm <- confusionMatrix(data = predicted_factor,
                       reference = actual 
                       )
 cm
+
+
+
+# WITH OVERSAMPLING
+
+# Oversample training data to fix class imbalance
+set.seed(2)
+fit_t_oversampled <- train(survival_status ~ surgery + menopause + 
+                             disease_months + tumor_site_counts, 
+                           data = new_cols_cleaned2, 
+                           method = "glm", 
+                           family = binomial(link = "logit"), 
+                           preProcess = "medianImpute", 
+                           trControl = trainControl(method = "none", 
+                                                    sampling = "up"), 
+                           na.action = na.pass
+)
+
+
+
+
+# confusion matrix oversampled
+confusionMatrix(predict(fit_t_oversampled, new_cols_cleaned2, na.action = na.pass), 
+                new_cols_cleaned2$survival_status)
+
+
+
 
 
 # ROC and AUC

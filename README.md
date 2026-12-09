@@ -18,4 +18,4 @@ This R file contains our final model:
 
 survival_status ~ surgery + menopause + disease_months + tumor_site_counts
 
-It also includes code for partitioning the cleaned data, fitting the logistic regression model, and generating a confusion matrix based on the predicted and actual survival status values. After observing a class imbalance in the survival status variable, we obersampled the minority class, "Deceased", and refit the model and regenerated the confusion matrix.  
+It also includes code for partitioning the cleaned data, fitting the logistic regression model, and generating a confusion matrix based on the predicted and actual survival status values. After observing a class imbalance in the survival status variable, we oversampled the minority class, "Deceased", and refit the model and regenerated the confusion matrix.  

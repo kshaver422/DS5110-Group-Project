@@ -1,5 +1,6 @@
 # DS5110-Group-Project
 ## Abstract
+Breast cancer is among the most common cancers in women, and identifying the factors that influence breast cancer survival can inform treatment decisions, particularly because tumors differ in their expression of key receptors such as ER, PR, and HER2. Using clinical data from 1,108 TCGA breast cancer patients (via cBioPortal), we build a logistic regression model in R to predict overall survival status. After cleaning the data, we screened eleven candidate predictors, The receptor variables showed no visible relationship with survival and were dropped. Forward selection by AIC retained surgical procedure, menopause status, disease-free months, and tumor site count. We trained the model on 80% of our data and tested it on the remaining 20%. Accuracy was .626, balanced accuracy was .629, and AUC was .576. The precision was .964 for predicted survivors and .097 for predicted non-survivors. Clinical and demographic variables alone only discriminate survival slightly better than chance, so more data and varying methods are needed.
 
 ## brca_tcga_clinical_data.tsv
 This file is the raw TSV data file from cBioPortal on Breast Invasive Carcinoma. This file was uploaded to all of the R files in this repository for cleaning and analysis.

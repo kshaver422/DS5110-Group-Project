@@ -7,7 +7,7 @@ library(tidyr)
 library(dplyr)
 library(ggplot2)
 
-data<-read.delim("C:/Users/saniy/Documents/Fall 2026/Essentials of Data Science/brca_tcga_clinical_data.tsv")
+data<-read.delim("brca_tcga_clinical_data.tsv")
 #Remove the few patients who do not have breast cancer
 breastdata <- data[data$Cancer.Type == "Breast Cancer", ]
 

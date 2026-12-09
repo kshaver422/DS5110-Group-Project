@@ -7,9 +7,8 @@ This file is the raw TSV data file from cBioPortal on Breast Invasive Carcinoma.
 ## group_project.R
 This R file contains the initial code for exploratory data analysis. Our group was originally planning on modeling a correlation between factors such as Surgical Procedure and Receptor Status and Disease Free Months before pivoting to Survival Status. This file does initial cleaning to isolate variables of interest and then outputs two boxplots which are then analyzed using ANOVA. There was no statistical difference in Disease Free Months by Surgical Procedure Type or by receptor status.
 
-## Ann_DS_project_variables.R
-
-## Meena_Variables_for_Caroline.R
+## variable_cleaning.R
+As the title says, this R file contains the code for data cleaning and exploration of top candidate predictor variables. It isolates the variables of interest, and addresses the NA values by replacing them with Unknown if categorical and the median if a value. 
 
 ## modeling.R
 

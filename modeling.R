@@ -6,7 +6,7 @@ library(car)
 
 
 # READ IN DATA
-dataRaw <- read_tsv("~/Downloads/brca_tcga_clinical_data.tsv")
+dataRaw <- read_tsv("brca_tcga_clinical_data.tsv")
 
 
 

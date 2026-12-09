@@ -9,7 +9,7 @@ library(patchwork)
 
 
 # READ IN THE DATA: PART 1
-cancer <- read_tsv('~/Downloads/brca_tcga_clinical_data.tsv')
+cancer <- read_tsv("brca_tcga_clinical_data.tsv")
 
 
 

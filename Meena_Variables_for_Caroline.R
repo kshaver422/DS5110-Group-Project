@@ -1,23 +1,3 @@
-
-# THIS IS A LIST OF THE VARIABLES YOU CAN USE
-# response: survival_status, disease_free_status
-# predictor: race, menopause, tumor_site_counts
-
-# STARTING MODEL IDEAS (ADD MORE PREDICTORS AS YOU GO):
-# logistic regression: survival_status ~ race
-# logistic regression: survival_status ~ menopause
-# logistic regression: survival_status ~ tumor_site_counts
-# logistic regression: disease_free_status ~ race
-# logistic regression: disease_free_status ~ menopause
-# logistic regression: disease_free_status ~ tumor_site_counts
-
-
-# IN THE CODE BELOW, I COLLECTED AND CLEANED THESE VARIABLES, SO YOU DON'T HAVE TO
-# I ALSO INCLUDED THE CODE FOR PLOTING THE RELATIONSHIP BETWEEN THE RESPONSE AND PREDICTOR
-
-
-
-
 # LIBRARIES
 library(ggplot2)
 library(dplyr)
@@ -28,15 +8,12 @@ library(patchwork)
 
 
 
-# READ IN THE DATA
-cancer <- read_tsv('~/Desktop/brca_tcga_clinical_data.tsv')
-
-sum(is.na(cancer$`Disease Free (Months)`))
-nrow(cancer)
-100/1108
+# READ IN THE DATA: PART 1
+cancer <- read_tsv('~/Downloads/brca_tcga_clinical_data.tsv')
 
 
-# GET THE X AND Y VARIABLES
+
+# GET THE X AND Y VARIABLES: PART 1
 new_cols_to_clean <- cancer |>
   select(
     # Potential Response Y Variables
@@ -47,13 +24,17 @@ new_cols_to_clean <- cancer |>
     # Potential Predictor X Variables
     race = "Race Category", 
     menopause = "Menopause Status", 
-    tumor_site = "Patient Primary Tumor Site"
+    tumor_site = "Patient Primary Tumor Site", 
+    ER_status = "ER Status By IHC",
+    PR_status = "PR status by ihc", 
+    HER_status = "IHC-HER2"
   )
 
 
 
 
-# CLEAN THE VARIABLES
+
+# CLEAN THE VARIABLES: PART 1
 new_cols_cleaned <- new_cols_to_clean |>
   # clean disease_free_status
   mutate(
@@ -89,10 +70,16 @@ new_cols_cleaned <- new_cols_to_clean |>
   )
 
 
-# ANN's work
-```{r dataload}
+
+
+
+
+# READ IN DATA: PART 2
 brca_raw <- read_tsv("C:/Ann Titus/PlusOne Semester 1/DS5110/brca_tcga_clinical_data (1).tsv")
 
+
+
+# GET THE VARIABLES: PART 2
 brca <- brca_raw %>%
   transmute(
     surgery = `Surgical procedure first`,
@@ -102,11 +89,11 @@ brca <- brca_raw %>%
     survival_months = `Overall Survival (Months)`,
     survival_status = `Overall Survival Status`
   )
-```
 
 
 
-```{r dataclean}
+
+# CLEAN THE VARIABLES: PART 2
 brca <- brca %>%
   mutate(
     disease_months = pmax(disease_months, 0),
@@ -119,16 +106,18 @@ brca <- brca %>%
     surgery = replace_na(surgery, "Unknown") %>% factor(),
     log_mutation = log10(mutation_count)
   )
-```
 
 
-```{r datacheck}
+
+# DATA CHECK
 head(brca)
 summary(brca)
 missing
 count(brca, surgery)
 count(brca, survival_status)
 
+
+# CLEAN THE DATA: PART 3
 brca %>%
   group_by(surgery)%>%
   summarise(
@@ -139,11 +128,12 @@ brca %>%
     median_survival_mo = median(survival_months, na.rm = TRUE)
   )
 
-```
+
 
 
 
 # PLOT THE RELATIONSHIPS
+
 
 
 # SURVIVAL_STATUS ~ RACE
@@ -154,25 +144,39 @@ race_cols2 <- new_cols_cleaned |>
 race_plot <- race_cols2 |>
   ggplot(aes(x = race, y = proportions, fill = survival_status))+
   theme(axis.text.x = element_text(angle = 45, hjust = 1))+
-  scale_x_discrete(labels = function(x) str_trunc(x, width = 8))+
+  # scale_x_discrete(labels = function(x) str_trunc(x, width = 8))+
   geom_col(position = "dodge")+
   labs(x = "Race", y = "Proportions", title = "Race VS Survival")+
-  scale_fill_discrete(name = "Survival", labels = c("0:LIVING" = "Living", "1:DECEASED" = "Deceased"))
-race_plot
+  scale_fill_discrete(name = "Survival", 
+                      labels = c("0:LIVING" = "Living", "1:DECEASED" = "Deceased"))+
+  scale_x_discrete(labels = 
+                     c("BLACK OR AFRICAN AMERICAN" = "Black", 
+                       "AMERICAN INDIAN OR ALASKA NATIVE" = "Native", 
+                       "ASIAN" = "Asian", 
+                       "WHITE" = "White", 
+                       "UNKNOWN" = "Unknown")
+                   )
 
 # SURVIVAL_STATUS ~ MENOPAUSE
 menopause_cols2 <- new_cols_cleaned |>
   group_by(menopause)|>
   count(survival_status)|>
-  mutate(proportions = n/sum(n))
+  mutate(proportions = n/sum(n), 
+         menopause = word(menopause)
+         )
 menopause_plot <- menopause_cols2 |>
-  ggplot(aes(x = menopause, y = proportions, fill =survival_status))+
+  ggplot(aes(x = menopause, y = proportions, fill =as.factor(survival_status)))+
   theme(axis.text.x = element_text(angle = 45, hjust = 1))+
-  scale_x_discrete(labels = function(x) str_trunc(x, width = 8))+
+  # scale_x_discrete(labels = function(x) str_trunc(x, width = 8))+
   geom_col(position = "dodge")+
   labs(x = "Menopause", y = "Proportions", title = "Menopause VS Survival")+
-  scale_fill_discrete(name = "Survival", labels = c("0:LIVING" = "Living", "1:DECEASED" = "Deceased"))
-menopause_plot
+  scale_fill_discrete(name = "Survival", 
+                      labels = c("0" = "Living", "1" = "Deceased"))+
+  scale_x_discrete(labels =
+                     c("Indeterminate" = "Ind.")
+                   )
+
+
 
 # SURVIVAL_STATUS ~ TUMOR_SITE_COUNTS
 tumor_site_plot <- new_cols_cleaned |>
@@ -183,7 +187,8 @@ tumor_site_plot <- new_cols_cleaned |>
   geom_col(position = "dodge")+
   labs(x = "Tumor Size", y = "Proportions", title = "Tumor Size VS Survival")+
   scale_fill_discrete(name = "Survival", labels = c("0:LIVING" = "Living", "1:DECEASED" = "Deceased"))
-tumor_site_plot
+
+
 
 # SURVIVAL_STATUS ~ HISPANIC
 hisp_cols2 <- new_cols_cleaned |>
@@ -193,14 +198,17 @@ hisp_cols2 <- new_cols_cleaned |>
 hisp_plot <- hisp_cols2 |>
   ggplot(aes(x = hispanic, y = proportions, fill =survival_status))+
   theme(axis.text.x = element_text(angle = 45, hjust = 1))+
-  scale_x_discrete(labels = function(x) str_trunc(x, width = 8))+
+  # scale_x_discrete(labels = function(x) str_trunc(x, width = 8))+
   geom_col(position = "dodge")+
   labs(x = "Hispanic", y = "Proportions", title = "Hispanic VS Survival")+
-  scale_fill_discrete(name = "Survival", labels = c("0:LIVING" = "Living", "1:DECEASED" = "Deceased"))
-hisp_plot
+  scale_fill_discrete(name = "Survival", 
+                      labels = c("0:LIVING" = "Living", "1:DECEASED" = "Deceased"))+
+  scale_x_discrete(labels = 
+                     c( "HISPANIC OR LATINO" = "Hisp.", "NOT HISPANIC OR LATINO" = "Not Hisp.", "UNKNOWN" = "Unkown")
+                   )
 
-# surgery vs status
 
+# SURVIVAL_STATUS ~ SURGERY
 surgery_status <- brca %>%
   filter(!is.na(survival_status)) %>%
   group_by(surgery) %>%
@@ -212,9 +220,16 @@ surgery_plot <- surgery_status %>%
   theme(axis.text.x = element_text(angle = 45, hjust = 1))+
   scale_x_discrete(labels = function(x) str_trunc(x, width = 8))+
   scale_fill_discrete(name = "Survival")+
-  labs(x = "Surgery", y = "Proportions", title = "Surgery VS Survival")
+  labs(x = "Surgery", y = "Proportions", title = "Surgery VS Survival")+
+  scale_x_discrete(labels = c("Modified Radical Mastectomy" = "Rad. Mast.", 
+                              "Lumpectomy" = "Lump.", 
+                              "Simple Mastectomy" = "Simp Mast." 
+                              )
+                  )
 
-#age vs status
+
+
+# SURVIVAL_STATUS ~ AGE
 age_plot <- brca %>%
   filter(!is.na(survival_status))%>%
   ggplot(aes(x = survival_status, y = age)) +
@@ -222,14 +237,16 @@ age_plot <- brca %>%
   labs(x = "Survival Status", y = "Diagnosis Age", title = "Age VS Survival")
 age_plot
 
-# status  mutation count
+
+# STATUS ~ MUTATION COUNT
 mutation_plot <- brca %>%
   filter(!is.na(survival_status))%>%
   ggplot(aes(x = survival_status, y = log_mutation)) +
   geom_boxplot()+
   labs(x = "Survival Status", y = "Log Mutation", title = "Log Mutation VS Survival")
 
-# status vs disease free months
+
+# SURVIVAL_STATUS ~ DISEASE_MONTHS 
 disease_free_plot <- new_cols_cleaned |>
   ggplot(aes(x = survival_status, y = disease_months))+
   geom_boxplot()+
@@ -241,7 +258,7 @@ disease_free_plot <- new_cols_cleaned |>
 (menopause_plot + hisp_plot + tumor_site_plot + race_plot ) + 
   plot_layout(nrow = 2, ncol = 2)
 
-(surgery_plot + age_plot+ mutation_plot + disease_free_plot) + 
+( surgery_plot + age_plot+ mutation_plot + disease_free_plot) + 
   plot_layout(nrow = 2, ncol = 2)
 
 
@@ -249,33 +266,54 @@ disease_free_plot <- new_cols_cleaned |>
 
 
 
-# DISEASE_FREE_STATUS ~ RACE
-new_cols_cleaned |>
-  group_by(race)|>
-  count(disease_free_status)|>
-  mutate(props = n/sum(n))|>
-  ggplot(aes(x = race, y = props, fill = disease_free_status))+
-  geom_col(position = "dodge")
-
-# DISEASE_FREE_STATUS ~ MENOPAUSE
-new_cols_cleaned |>
-  group_by(menopause)|>
-  count(disease_free_status)|>
-  mutate(props = n/sum(n))|>
-  ggplot(aes(x = menopause, y = props, fill = disease_free_status))+
-  geom_col(position = "dodge")
-
-# DISEASE_FREE_STATUS ~ TUMOR_SITE_COUNTS
-new_cols_cleaned |>
-  group_by(tumor_site_counts)|>
-  count(disease_free_status)|>
-  mutate(props = n/sum(n))|>
-  ggplot(aes(x = tumor_site_counts, y = props, fill = disease_free_status))+
-  geom_col(position = "dodge")
+# SURVIVAL_STATUS ~ ER_STATUS
+ER_plot <- new_cols_cleaned |>
+  group_by(ER_status)|>
+  count(survival_status)|>
+  mutate(proportions = n/sum(n))|>
+  filter(
+    !(is.na(ER_status))
+  )|>
+  ggplot(aes(x = ER_status, y = proportions, fill = survival_status))+
+  geom_col(position = "dodge")+
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
+  labs(x = "ER Status", title = "ER VS Survival")+
+  scale_fill_discrete(name = "Survival", labels = c("0:LIVING"="Living", "1:DECEASED"="Deceased"))
+ER_plot
 
 
+# SURVIVAL_STATUS ~ PR_STATUS
+PR_plot <- new_cols_cleaned |>
+  group_by(PR_status)|>
+  count(survival_status)|>
+  mutate(proportions = n/sum(n))|>
+  filter(
+    PR_status %in% c("Negative", "Positive")
+  )|>
+  ggplot(aes(x = PR_status, y = proportions, fill = survival_status))+
+  geom_col(position = "dodge")+
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
+  labs(x = "PR Status", title = "PR VS Survival")+
+  scale_fill_discrete(name = "Survival", labels = c("0:LIVING"="Living", "1:DECEASED"="Deceased"))
+PR_plot
 
 
+# SURVIVAL_STATUS ~ HER_STATUS
+HER_plot <- new_cols_cleaned |>
+  group_by(HER_status)|>
+  count(survival_status)|>
+  mutate(proportions = n/sum(n))|>
+  filter(
+    HER_status %in% c("Negative", "Positive")
+  )|>
+  ggplot(aes(x = HER_status, y = proportions, fill = survival_status))+
+  geom_col(position = "dodge")+
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
+  labs(x = "HER Status", title = "HER VS Survival")+
+  scale_fill_discrete(name = "Survival", labels = c("0:LIVING"="Living", "1:DECEASED"="Deceased"))
+
+(PR_plot + ER_plot + HER_plot) +
+  plot_layout(nrow = 2, ncol = 2)
 
   
 

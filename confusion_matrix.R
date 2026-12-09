@@ -1,3 +1,4 @@
+# LIBRARIES
 library(tidyverse)
 library(modelr)
 library(caret)
@@ -6,7 +7,10 @@ install.packages("rsample")
 library(car)
 library(yardstick)
 library(rsample)
+
+# READ IN DATA
 dataRaw <- read_tsv("~/Downloads/brca_tcga_clinical_data.tsv")
+
 
 
 # GET THE X AND Y VARIABLES
@@ -27,6 +31,8 @@ new_cols_to_clean <- dataRaw |>
     mutation_count = "Mutation Count",
     age = "Diagnosis Age"
   )
+
+
 
 # CLEAN THE VARIABLES
 new_cols_cleaned <- new_cols_to_clean |>
@@ -74,7 +80,7 @@ new_cols_cleaned <- new_cols_to_clean |>
 
 
 
-
+# CLEANING FOR MODELING
 # for modeling: replace status codes with their numeric indicators
 new_cols_cleaned$disease_free_status <- as.numeric(
   sub(":.*", "", new_cols_cleaned$disease_free_status))
@@ -85,8 +91,7 @@ new_cols_cleaned$menopause <- sub(" .*", "", new_cols_cleaned$menopause)
 
 
 # MODELING:
-# drop survival_status == 2 so it is a 0/1 variable
-# there are only 4 of these, so it shouldn't be a big deal
+
 new_cols_cleaned2 <- new_cols_cleaned |>
   filter(
     survival_status %in% c(0,1)
@@ -96,7 +101,7 @@ new_cols_cleaned2 <- new_cols_cleaned |>
   )
 
 
-# Partition data: train, test, validate
+# PARTITION DATA
 set.seed(2)
 parts<- resample_partition(new_cols_cleaned2,
                                     p=c(train=0.8,
@@ -108,7 +113,7 @@ test_data <- as.data.frame(parts$test)
 
 
 
-# Training
+# TRAINING
 fit_t <-  glm(formula = survival_status ~ surgery + menopause + 
                 disease_months + tumor_site_counts, 
                family = binomial(link = "logit"),
@@ -116,7 +121,7 @@ fit_t <-  glm(formula = survival_status ~ surgery + menopause +
 
 
 
-# Predictions
+# PREDICTIONS
 predicted <- predict(fit_t, newdata = test_data, type = "response")
 predicted_factor <- factor(
         ifelse(predicted > 0.5, 1, 0), levels = c(0,1)
@@ -127,17 +132,17 @@ actual <- factor(
 
 
 
-# Evaluate using confusion matrix
+# CONFUSION MATRIX
 cm <- confusionMatrix(data = predicted_factor,
                       reference = actual 
                       )
-cm
+
 
 
 
 # WITH OVERSAMPLING
 
-# Oversample training data to fix class imbalance
+# OVERSAMPLE MINORITY CLASS
 set.seed(2)
 fit_t_oversampled <- train(survival_status ~ surgery + menopause + 
                              disease_months + tumor_site_counts, 
@@ -153,7 +158,7 @@ fit_t_oversampled <- train(survival_status ~ surgery + menopause +
 
 
 
-# confusion matrix oversampled
+# CONFUSION MATRIX OVERSAMPLED
 confusionMatrix(predict(fit_t_oversampled, new_cols_cleaned2, na.action = na.pass), 
                 new_cols_cleaned2$survival_status)
 

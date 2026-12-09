@@ -11,7 +11,7 @@ This R file contains the initial code for exploratory data analysis. Our group w
 As the title says, this R file contains the code for data cleaning and exploration of top candidate predictor variables. It isolates the variables of interest, and addresses the NA values by replacing them with Unknown if categorical and the median if a value. For survival status the living and deceased text was converted to a 0/1 factor variable. Column plots for survival status were made by race, menopause status, number of tumor sites, Hispanic, surgery type, age, mutation count, disease free months, and receptor status.
 
 ## modeling.R
-This R file contains experimental models for predicting cancer survival. It also includes a series of graphs to perform model diagnostics. Using the step() function with the preliminary model survival_status ~ surgery, we used forward selection to generate the model with the lowest AIC score. 
+This R file contains experimental models for predicting cancer survival. Using the step() function with the preliminary model survival_status ~ surgery, we used forward selection to generate the model with the lowest AIC score. This file also includes a series of graphs to perform model diagnostics.
 
 ## confusion_matrix.R
 This R file contains our final model: 

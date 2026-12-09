@@ -318,6 +318,30 @@ HER_plot <- new_cols_cleaned |>
   
 
 
+
+# CHECK FOR OVERLAP
+
+# AGE VS SURGERY
+brca %>%
+  ggplot(aes(x = surgery, y = age)) +
+  geom_boxplot() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+
+# MUTATION COUNT VS SURGERY
+brca %>%
+  ggplot(aes(x = surgery, y = log_mutation)) +
+  geom_boxplot() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+
+# AGE VS MUTATION COUNT
+brca %>%
+  ggplot(aes(x = age, y = log_mutation)) +
+  geom_point(alpha = 0.4) +
+  geom_smooth(method = "lm")
+
+
   
 
 

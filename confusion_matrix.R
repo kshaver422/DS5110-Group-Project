@@ -2,6 +2,7 @@ library(tidyverse)
 library(modelr)
 library(caret)
 install.packages("lava")
+install.packages("rsample")
 library(car)
 library(yardstick)
 library(rsample)
@@ -167,6 +168,6 @@ roc_auc(eval_df, truth = truth, predicted, event_level = "second")
 
 roc_curve(eval_df, truth = truth, predicted, event_level = "second") |>
   autoplot() +
-  annotate("text", x = 0.62, y = 0.30, label = "AUC = 0.549",
+  annotate("text", x = 0.62, y = 0.30, label = "AUC = 0.576",
            color = "#3a86d4", fontface = "bold", size = 5) +
   theme_minimal()
